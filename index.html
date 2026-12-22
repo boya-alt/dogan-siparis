@@ -370,21 +370,24 @@
     </main>
 
     <div id="order-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 id="order-modal-title" class="text-lg font-bold text-slate-900">Yeni Sipariş Kalemi</h3>
+                <div>
+                    <h3 id="order-modal-title" class="text-lg font-bold text-slate-900">Yeni Sipariş</h3>
+                    <p id="order-modal-subtitle" class="text-xs text-slate-500">Tarih ve ortak bilgileri seçip birden fazla satır ekleyebilirsiniz.</p>
+                </div>
                 <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
             </div>
             <form onsubmit="saveOrder(event)" class="space-y-4">
                 <input type="hidden" id="order-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarih</label>
-                        <input type="date" id="order-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sipariş Tarihi</label>
+                        <input type="date" id="order-date" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Birim</label>
-                        <input type="text" id="order-unit" list="unit-suggestions" required placeholder="BOYAHANE, YEMEKHANE, ÖRGÜ..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Varsayılan Birim</label>
+                        <input type="text" id="order-unit" list="unit-suggestions" required placeholder="BOYAHANE, YEMEKHANE..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase">
                         <datalist id="unit-suggestions">
                             <option value="BOYAHANE">
                             <option value="YEMEKHANE">
@@ -395,69 +398,81 @@
                             <option value="DEPO / SEVKİYAT">
                         </datalist>
                     </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Malzeme Cinsi</label>
-                    <input type="text" id="order-material" required placeholder="Örn: 6209 Rulman" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Miktar</label>
-                        <input type="number" step="0.01" id="order-qty" required value="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Birim Cinsi</label>
-                        <select id="order-qty-unit" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                            <option value="ADET">ADET</option>
-                            <option value="KG">KG</option>
-                            <option value="LİTRE">LİTRE</option>
-                            <option value="KOLİ">KOLİ</option>
-                            <option value="METRE">METRE</option>
-                            <option value="PAKET">PAKET</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Fiyat</label>
-                        <input type="number" step="0.01" id="order-price" required value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
-                        <select id="order-currency" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                            <option value="TRY">₺ TL</option>
-                            <option value="EUR">€ EURO</option>
-                            <option value="USD">$ DOLAR</option>
-                        </select>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Varsayılan Tedarikçi</label>
+                        <input type="text" id="order-vendor" placeholder="Tedarikçi / Firma Adı" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                <div id="multi-rows-section" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Sipariş Kalemleri</label>
+                        <button type="button" onclick="addOrderRow()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
+                            + Satır Ekle
+                        </button>
+                    </div>
+                    <div id="order-rows-container" class="space-y-3"></div>
+                </div>
+
+                <div id="single-order-fields" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Malzeme Cinsi</label>
+                        <input type="text" id="order-material" placeholder="Örn: 6209 Rulman" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Miktar</label>
+                            <input type="number" step="0.01" id="order-qty" value="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Birim Cinsi</label>
+                            <select id="order-qty-unit" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                <option value="ADET">ADET</option>
+                                <option value="KG">KG</option>
+                                <option value="LİTRE">LİTRE</option>
+                                <option value="KOLİ">KOLİ</option>
+                                <option value="METRE">METRE</option>
+                                <option value="PAKET">PAKET</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Fiyat</label>
+                            <input type="number" step="0.01" id="order-price" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
+                            <select id="order-currency" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                <option value="TRY">₺ TL</option>
+                                <option value="EUR">€ EURO</option>
+                                <option value="USD">$ DOLAR</option>
+                            </select>
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Makine / Açıklama</label>
                         <input type="text" id="order-machine" placeholder="1250-1 Boya Makinesi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Satın Alınan Yer</label>
-                        <input type="text" id="order-vendor" placeholder="Tedarikçi / Firma Adı" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    </div>
-                </div>
-                <div class="border border-dashed border-slate-300 rounded-xl p-3 bg-slate-50">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <label class="text-xs font-semibold text-slate-700">Malzeme Görseli (İsteğe Bağlı)</label>
-                        <div class="flex gap-2">
-                            <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
-                                Galeri / Dosya
-                                <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
-                            </label>
-                            <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
-                                Kamera
-                                <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
-                            </label>
+                    <div class="border border-dashed border-slate-300 rounded-xl p-3 bg-slate-50">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="text-xs font-semibold text-slate-700">Malzeme Görseli (İsteğe Bağlı)</label>
+                            <div class="flex gap-2">
+                                <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+                                    Galeri / Dosya
+                                    <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                </label>
+                                <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+                                    Kamera
+                                    <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div id="order-image-preview" class="hidden items-center gap-3 mt-2">
+                            <img id="order-image-thumb" src="" alt="Önizleme" class="w-16 h-16 object-cover rounded-lg border">
+                            <button type="button" onclick="clearOrderImage()" class="text-xs font-semibold text-red-600 hover:underline">Görseli Kaldır</button>
                         </div>
                     </div>
-                    <div id="order-image-preview" class="hidden items-center gap-3 mt-2">
-                        <img id="order-image-thumb" src="" alt="Önizleme" class="w-16 h-16 object-cover rounded-lg border">
-                        <button type="button" onclick="clearOrderImage()" class="text-xs font-semibold text-red-600 hover:underline">Görseli Kaldır</button>
-                    </div>
                 </div>
+
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 text-slate-700">İptal</button>
                     <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">Kaydet</button>
@@ -687,52 +702,85 @@
         function switchTab(tab) {
             ['orders', 'preview', 'reports', 'contacts'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-                document.getElementById(`tab-${t}`).className = t === tab
-                    ? 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition whitespace-nowrap shrink-0'
-                    : 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0';
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition whitespace-nowrap shrink-0';
+                } else {
+                    btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0';
+                }
             });
             if (tab === 'preview') renderPDFPreview();
             if (tab === 'reports') renderReports();
             if (tab === 'contacts') renderContacts();
         }
         function populateFilterOptions() {
-            const uSel = document.getElementById('filter-unit');
-            const vSel = document.getElementById('filter-vendor');
-            const pu = uSel.value, pv = vSel.value;
-            const units = [...new Set(orders.map(o => (o.unit || '').toUpperCase()).filter(Boolean))].sort();
+            const unitSelect = document.getElementById('filter-unit');
+            const vendorSelect = document.getElementById('filter-vendor');
+            if (!unitSelect || !vendorSelect) return;
+            const prevUnit = unitSelect.value;
+            const prevVendor = vendorSelect.value;
+            const units = [...new Set(orders.map(o => (o.unit || '').trim().toUpperCase()).filter(Boolean))].sort();
             const vendors = [...new Set(orders.map(o => (o.vendor || '').trim()).filter(Boolean))].sort();
-            uSel.innerHTML = '<option value="">Tüm Birimler</option>' + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-            vSel.innerHTML = '<option value="">Tüm Tedarikçiler</option>' + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-            uSel.value = units.includes(pu) ? pu : '';
-            vSel.value = vendors.includes(pv) ? pv : '';
+            unitSelect.innerHTML = '<option value="">Tüm Birimler</option>' + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+            vendorSelect.innerHTML = '<option value="">Tüm Tedarikçiler</option>' + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+            unitSelect.value = units.includes(prevUnit) ? prevUnit : '';
+            vendorSelect.value = vendors.includes(prevVendor) ? prevVendor : '';
         }
         function setQuickFilter(mode) {
-            const s = document.getElementById('filter-start'), e = document.getElementById('filter-end');
+            const startEl = document.getElementById('filter-start');
+            const endEl = document.getElementById('filter-end');
             const now = new Date();
-            if (mode === 'today') { const iso = now.toISOString().slice(0, 10); s.value = iso; e.value = iso; }
-            else if (mode === 'month') {
-                const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
-                s.value = `${y}-${m}-01`; e.value = `${y}-${m}-${new Date(y, now.getMonth() + 1, 0).getDate()}`;
-            } else if (mode === 'dec2026') { s.value = '2026-12-01'; e.value = '2026-12-31'; }
+            if (mode === 'today') {
+                const iso = now.toISOString().slice(0, 10);
+                startEl.value = iso;
+                endEl.value = iso;
+            } else if (mode === 'month') {
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+                startEl.value = `${y}-${m}-01`;
+                endEl.value = `${y}-${m}-${lastDay}`;
+            } else if (mode === 'dec2026') {
+                startEl.value = '2026-12-01';
+                endEl.value = '2026-12-31';
+            }
             renderAll();
         }
         function resetFilters() {
-            ['filter-start', 'filter-end', 'filter-unit', 'filter-vendor', 'filter-search'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('filter-start').value = '';
+            document.getElementById('filter-end').value = '';
+            document.getElementById('filter-unit').value = '';
+            document.getElementById('filter-vendor').value = '';
+            document.getElementById('filter-search').value = '';
             renderAll();
         }
         function getFilteredOrders() {
-            const s = document.getElementById('filter-start').value;
-            const e = document.getElementById('filter-end').value;
-            const u = document.getElementById('filter-unit').value;
-            const v = document.getElementById('filter-vendor').value;
-            const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+            const start = document.getElementById('filter-start')?.value || '';
+            const end = document.getElementById('filter-end')?.value || '';
+            const unit = document.getElementById('filter-unit')?.value || '';
+            const vendor = document.getElementById('filter-vendor')?.value || '';
+            const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
             return orders.filter(o => {
-                if (s && o.date < s) return false;
-                if (e && o.date > e) return false;
-                if (u && (o.unit || '').toUpperCase() !== u) return false;
-                if (v && (o.vendor || '') !== v) return false;
-                if (q && !`${o.material} ${o.machine} ${o.unit} ${o.vendor}`.toLowerCase().includes(q)) return false;
+                if (start && o.date < start) return false;
+                if (end && o.date > end) return false;
+                if (unit && (o.unit || '').toUpperCase() !== unit) return false;
+                if (vendor && (o.vendor || '') !== vendor) return false;
+                if (search) {
+                    const hay = `${o.material || ''} ${o.machine || ''} ${o.unit || ''} ${o.vendor || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
                 return true;
+            });
+        }
+        function safeText(val) {
+            return String(val ?? '').replace(/[^\x20-\x7EğüşiöçıĞÜŞİÖÇ]/g, ' ');
+        }
+        function loadImageAsync(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
             });
         }
         function sumByCurrency(items) {
@@ -856,19 +904,232 @@
             closeDetailModal(); switchTab('preview');
         }
         function openOrderModal(order = null) {
-            document.getElementById('order-id').value = order ? order.id : '';
-            document.getElementById('order-date').value = order ? order.date : (currentDetailDate || new Date().toISOString().slice(0, 10));
-            document.getElementById('order-unit').value = order ? order.unit : 'BOYAHANE';
-            document.getElementById('order-material').value = order ? order.material : '';
-            document.getElementById('order-qty').value = order ? order.qty : 1;
-            document.getElementById('order-qty-unit').value = order ? (order.qtyUnit || 'ADET') : 'ADET';
-            document.getElementById('order-price').value = order ? order.price : 0;
-            document.getElementById('order-currency').value = order ? (order.currency || 'TRY') : 'TRY';
-            document.getElementById('order-machine').value = order ? (order.machine || '') : '';
-            document.getElementById('order-vendor').value = order ? (order.vendor || '') : '';
-            currentModalImage = order ? (order.image || '') : '';
-            updateOrderImagePreview();
-            const m = document.getElementById('order-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            const isEdit = Boolean(order);
+            document.getElementById('order-id').value = isEdit ? order.id : '';
+            document.getElementById('order-date').value = isEdit ? order.date : (currentDetailDate || new Date().toISOString().slice(0, 10));
+            document.getElementById('order-unit').value = isEdit ? order.unit : 'BOYAHANE';
+            document.getElementById('order-vendor').value = isEdit ? (order.vendor || '') : '';
+
+            document.getElementById('order-modal-title').textContent = isEdit ? 'Sipariş Kalemini Düzenle' : 'Yeni Sipariş (Çoklu Satır)';
+            document.getElementById('order-modal-subtitle').textContent = isEdit
+                ? 'Seçili kalemin bilgilerini güncelleyin.'
+                : 'Tarih ve ortak bilgileri seçip "+ Satır Ekle" ile birden fazla kalemi tek seferde kaydedin.';
+
+            document.getElementById('multi-rows-section').classList.toggle('hidden', isEdit);
+            document.getElementById('single-order-fields').classList.toggle('hidden', !isEdit);
+
+            if (isEdit) {
+                document.getElementById('order-material').value = order.material || '';
+                document.getElementById('order-qty').value = order.qty ?? 1;
+                document.getElementById('order-qty-unit').value = order.qtyUnit || 'ADET';
+                document.getElementById('order-price').value = order.price ?? 0;
+                document.getElementById('order-currency').value = order.currency || 'TRY';
+                document.getElementById('order-machine').value = order.machine || '';
+                currentModalImage = order.image || '';
+                updateOrderImagePreview();
+            } else {
+                const container = document.getElementById('order-rows-container');
+                container.innerHTML = '';
+                addOrderRow();
+            }
+
+            const m = document.getElementById('order-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function addOrderRow(prefill = null) {
+            const container = document.getElementById('order-rows-container');
+            if (!container) return;
+            const rowIndex = container.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'order-row rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3';
+            row.dataset.image = prefill && prefill.image ? prefill.image : '';
+            row.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="row-label text-xs font-bold text-slate-700">Satır #${rowIndex}</span>
+                    <div class="flex items-center gap-2">
+                        <label class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                            Görsel Ekle
+                            <input type="file" accept="image/*" onchange="handleRowImageUpload(event, this)" class="hidden">
+                        </label>
+                        <button type="button" onclick="removeOrderRow(this)" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                            Satırı Sil
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Malzeme Cinsi</label>
+                        <input type="text" data-field="material" required value="${escapeHtml(prefill?.material || '')}" placeholder="Örn: 6209 Rulman" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Birim (Boşsa üstteki)</label>
+                        <input type="text" data-field="unit" list="unit-suggestions" value="${escapeHtml(prefill?.unit || '')}" placeholder="Üst birim" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Miktar</label>
+                        <input type="number" step="0.01" data-field="qty" required value="${prefill?.qty ?? 1}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Birim Cinsi</label>
+                        <select data-field="qtyUnit" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm">
+                            <option value="ADET" ${(prefill?.qtyUnit || 'ADET') === 'ADET' ? 'selected' : ''}>ADET</option>
+                            <option value="KG" ${prefill?.qtyUnit === 'KG' ? 'selected' : ''}>KG</option>
+                            <option value="LİTRE" ${prefill?.qtyUnit === 'LİTRE' ? 'selected' : ''}>LİTRE</option>
+                            <option value="KOLİ" ${prefill?.qtyUnit === 'KOLİ' ? 'selected' : ''}>KOLİ</option>
+                            <option value="METRE" ${prefill?.qtyUnit === 'METRE' ? 'selected' : ''}>METRE</option>
+                            <option value="PAKET" ${prefill?.qtyUnit === 'PAKET' ? 'selected' : ''}>PAKET</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fiyat</label>
+                        <input type="number" step="0.01" data-field="price" required value="${prefill?.price ?? 0}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Para</label>
+                        <select data-field="currency" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm">
+                            <option value="TRY" ${(prefill?.currency || 'TRY') === 'TRY' ? 'selected' : ''}>₺ TL</option>
+                            <option value="EUR" ${prefill?.currency === 'EUR' ? 'selected' : ''}>€ EUR</option>
+                            <option value="USD" ${prefill?.currency === 'USD' ? 'selected' : ''}>$ USD</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Makine</label>
+                        <input type="text" data-field="machine" value="${escapeHtml(prefill?.machine || '')}" placeholder="1250-1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="row-image-preview ${prefill?.image ? 'flex' : 'hidden'} items-center gap-3 pt-1">
+                    <img src="${prefill?.image || ''}" alt="Satır Görseli" class="w-12 h-12 object-cover rounded-lg border">
+                    <button type="button" onclick="clearRowImage(this)" class="text-xs font-semibold text-red-600 hover:underline">Görseli Kaldır</button>
+                </div>
+            `;
+            container.appendChild(row);
+            refreshOrderRowLabels();
+        }
+
+        function removeOrderRow(btn) {
+            const container = document.getElementById('order-rows-container');
+            const row = btn.closest('.order-row');
+            if (!container || !row) return;
+            if (container.children.length <= 1) {
+                showToast('En az 1 sipariş satırı bulunmalıdır.', 'info');
+                return;
+            }
+            row.remove();
+            refreshOrderRowLabels();
+        }
+
+        function refreshOrderRowLabels() {
+            const rows = document.querySelectorAll('#order-rows-container .order-row');
+            rows.forEach((row, idx) => {
+                const lbl = row.querySelector('.row-label');
+                if (lbl) lbl.textContent = `Satır #${idx + 1}`;
+            });
+        }
+
+        function handleRowImageUpload(event, inputEl) {
+            const file = event.target.files && event.target.files[0];
+            const row = inputEl.closest('.order-row');
+            if (!file || !row) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 900;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = c.toDataURL('image/jpeg', 0.65);
+                    row.dataset.image = dataUrl;
+                    const preview = row.querySelector('.row-image-preview');
+                    const thumb = preview?.querySelector('img');
+                    if (thumb) thumb.src = dataUrl;
+                    if (preview) { preview.classList.remove('hidden'); preview.classList.add('flex'); }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearRowImage(btn) {
+            const row = btn.closest('.order-row');
+            if (!row) return;
+            row.dataset.image = '';
+            const preview = row.querySelector('.row-image-preview');
+            const thumb = preview?.querySelector('img');
+            if (thumb) thumb.src = '';
+            if (preview) { preview.classList.add('hidden'); preview.classList.remove('flex'); }
+        }
+
+        function closeOrderModal() { const m = document.getElementById('order-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function editOrder(id) { const item = orders.find(o => o.id === id); if (!item) return; closeDetailModal(); openOrderModal(item); }
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id); saveState(); renderAll(); showToast('Silindi.', 'info');
+            if (currentDetailDate && orders.some(o => o.date === currentDetailDate)) openDetailModal(currentDetailDate); else closeDetailModal();
+        }
+        function saveOrder(e) {
+            e.preventDefault();
+            const id = document.getElementById('order-id').value;
+            const date = document.getElementById('order-date').value;
+            const defaultUnit = (document.getElementById('order-unit').value || '').trim().toUpperCase();
+            const vendor = (document.getElementById('order-vendor').value || '').trim();
+
+            if (id) {
+                const payload = {
+                    id,
+                    date,
+                    unit: defaultUnit,
+                    material: document.getElementById('order-material').value.trim(),
+                    qty: Number(document.getElementById('order-qty').value) || 0,
+                    qtyUnit: document.getElementById('order-qty-unit').value,
+                    price: Number(document.getElementById('order-price').value) || 0,
+                    currency: document.getElementById('order-currency').value,
+                    machine: document.getElementById('order-machine').value.trim(),
+                    vendor,
+                    image: currentModalImage || ''
+                };
+                const idx = orders.findIndex(o => o.id === id);
+                if (idx !== -1) orders[idx] = payload;
+                saveState(); closeOrderModal(); renderAll(); showToast('Sipariş güncellendi.', 'success');
+                return;
+            }
+
+            const rows = [...document.querySelectorAll('#order-rows-container .order-row')];
+            const newItems = rows.map((row, i) => {
+                const material = (row.querySelector('[data-field="material"]')?.value || '').trim();
+                if (!material) return null;
+                const rowUnit = (row.querySelector('[data-field="unit"]')?.value || '').trim().toUpperCase();
+                return {
+                    id: 'o_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                    date,
+                    unit: rowUnit || defaultUnit,
+                    material,
+                    qty: Number(row.querySelector('[data-field="qty"]')?.value) || 0,
+                    qtyUnit: row.querySelector('[data-field="qtyUnit"]')?.value || 'ADET',
+                    price: Number(row.querySelector('[data-field="price"]')?.value) || 0,
+                    currency: row.querySelector('[data-field="currency"]')?.value || 'TRY',
+                    machine: (row.querySelector('[data-field="machine"]')?.value || '').trim(),
+                    vendor,
+                    image: row.dataset.image || ''
+                };
+            }).filter(Boolean);
+
+            if (!newItems.length) {
+                showToast('En az bir malzeme cinsi girin.', 'error');
+                return;
+            }
+
+            orders.push(...newItems);
+            saveState(); closeOrderModal(); renderAll();
+            showToast(`${newItems.length} sipariş kalemi kaydedildi.`, 'success');
         }
         function closeOrderModal() { const m = document.getElementById('order-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function editOrder(id) { const item = orders.find(o => o.id === id); if (!item) return; closeDetailModal(); openOrderModal(item); }
@@ -992,11 +1253,69 @@
         async function downloadPDF() {
             showToast('PDF hazırlanıyor...', 'info');
             renderPDFPreview();
-            const canvas = await html2canvas(document.getElementById('pdf-sheet'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+            const element = document.getElementById('pdf-sheet');
+            const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
-            const w = pdf.internal.pageSize.getWidth() - 12;
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 6, 6, w, w * (canvas.height / canvas.width));
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const margin = 6;
+            const usableWidth = pageWidth - margin * 2;
+            const usableHeight = pageHeight - margin * 2;
+            const imgData = canvas.toDataURL('image/jpeg', 0.92);
+            const ratio = canvas.height / canvas.width;
+            const renderedHeight = usableWidth * ratio;
+
+            if (renderedHeight <= usableHeight) {
+                pdf.addImage(imgData, 'JPEG', margin, margin, usableWidth, renderedHeight);
+            } else {
+                const totalPages = Math.ceil(renderedHeight / usableHeight);
+                const sliceHeightPx = Math.floor(canvas.height / totalPages);
+                for (let i = 0; i < totalPages; i++) {
+                    if (i > 0) pdf.addPage();
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width = canvas.width;
+                    pageCanvas.height = Math.min(sliceHeightPx, canvas.height - i * sliceHeightPx);
+                    const ctx = pageCanvas.getContext('2d');
+                    ctx.drawImage(canvas, 0, i * sliceHeightPx, canvas.width, pageCanvas.height, 0, 0, canvas.width, pageCanvas.height);
+                    const pageImg = pageCanvas.toDataURL('image/jpeg', 0.92);
+                    const pageImgHeight = (pageCanvas.height / canvas.width) * usableWidth;
+                    pdf.addImage(pageImg, 'JPEG', margin, margin, usableWidth, pageImgHeight);
+                }
+            }
+
+            const includeImages = Boolean(document.getElementById('include-images-pdf')?.checked);
+            if (includeImages) {
+                const itemsWithImage = getFilteredOrders().filter(o => o && typeof o.image === 'string' && o.image.startsWith('data:image'));
+                for (const item of itemsWithImage) {
+                    pdf.addPage();
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(11);
+                    pdf.setTextColor(30, 41, 59);
+                    const headerText = `EK GORSEL - ${safeText(item.unit)} | ${safeText(item.material)} (${formatDateTR(item.date)})`;
+                    pdf.text(headerText.slice(0, 110), margin, margin + 6);
+                    try {
+                        const imgEl = await loadImageAsync(item.image);
+                        const maxW = usableWidth;
+                        const maxH = usableHeight - 16;
+                        const natRatio = (imgEl.naturalHeight || 3) / (imgEl.naturalWidth || 4);
+                        let drawW = maxW;
+                        let drawH = drawW * natRatio;
+                        if (drawH > maxH) {
+                            drawH = maxH;
+                            drawW = drawH / natRatio;
+                        }
+                        const offsetX = margin + (maxW - drawW) / 2;
+                        const offsetY = margin + 12 + (maxH - drawH) / 2;
+                        pdf.addImage(item.image, 'JPEG', offsetX, offsetY, drawW, drawH);
+                    } catch (e) {
+                        pdf.setFont('helvetica', 'normal');
+                        pdf.setFontSize(10);
+                        pdf.text('Gorsel yuklenemedi.', margin, margin + 18);
+                    }
+                }
+            }
+
             pdf.save(`Dogan_Tekstil_Siparis_${new Date().toISOString().slice(0, 10)}.pdf`);
             showToast('PDF indirildi.', 'success');
         }
