@@ -30,6 +30,21 @@
             grid-template-columns: 350px 1fr 210px;
             border-bottom: 2px solid #000000;
         }
+        @media (max-width: 768px) {
+            .pdf-header-grid {
+                grid-template-columns: 1fr;
+            }
+            .pdf-logo-box, .pdf-title-box {
+                border-right: none;
+                border-bottom: 2px solid #000000;
+            }
+            .pdf-title-box {
+                font-size: 20px;
+            }
+            .pdf-unit-title {
+                font-size: 17px;
+            }
+        }
         .pdf-logo-box {
             border-right: 2px solid #000000;
             padding: 8px 12px;
@@ -116,34 +131,39 @@
 <body class="min-h-screen flex flex-col">
 
     <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg no-print">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 bg-white px-3.5 py-1.5 rounded-lg shrink-0">
-                <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="h-10 w-auto max-w-[200px] object-contain block">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg shrink-0">
+                    <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="h-8 sm:h-10 w-auto max-w-[165px] sm:max-w-[200px] object-contain block">
+                </div>
+                <button onclick="openOrderModal()" class="lg:hidden px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition whitespace-nowrap">
+                    + Yeni Kalem
+                </button>
             </div>
 
-            <nav class="flex flex-wrap items-center gap-1.5">
-                <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white transition">
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition whitespace-nowrap shrink-0">
                     Siparişler
                 </button>
-                <button onclick="switchTab('preview')" id="tab-preview" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-                    PDF Önizleme & Gönder
+                <button onclick="switchTab('preview')" id="tab-preview" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0">
+                    PDF Önizleme
                 </button>
-                <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0">
                     Raporlar
                 </button>
-                <button onclick="switchTab('contacts')" id="tab-contacts" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                <button onclick="switchTab('contacts')" id="tab-contacts" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0">
                     Rehber
                 </button>
             </nav>
 
-            <div class="flex items-center gap-2">
-                <button onclick="openAuthSettingsModal()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                    Şifre Değiştir
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0">
+                <button onclick="openAuthSettingsModal()" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap shrink-0">
+                    Şifre
                 </button>
-                <button onclick="logoutAuth()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-red-700 text-slate-200 border border-slate-700 transition">
+                <button onclick="logoutAuth()" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-red-700 text-slate-200 border border-slate-700 transition whitespace-nowrap shrink-0">
                     Çıkış
                 </button>
-                <button onclick="openOrderModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+                <button onclick="openOrderModal()" class="hidden lg:inline-flex px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition whitespace-nowrap shrink-0">
                     + Yeni Sipariş Kalemi
                 </button>
             </div>
@@ -151,9 +171,9 @@
     </header>
 
     <div id="auth-gate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-7 shadow-2xl border border-slate-200">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
             <div class="flex justify-center mb-5 px-2">
-                <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="w-full max-w-[420px] h-auto max-h-32 object-contain block">
+                <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="w-full max-w-[420px] h-auto max-h-28 sm:max-h-32 object-contain block">
             </div>
             <h1 class="text-xl font-extrabold text-slate-900 text-center">Satınalma Siparişi Girişi</h1>
             <p class="text-xs text-slate-500 text-center mt-1 mb-5">Devam etmek için kullanıcı adı ve şifrenizi girin.</p>
@@ -175,7 +195,7 @@
     </div>
 
     <div id="auth-settings-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900">Giriş Bilgilerini Değiştir</h3>
                 <button onclick="closeAuthSettingsModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
@@ -205,10 +225,10 @@
         </div>
     </div>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 no-print">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Filtreleme & Dönem Seçimi</h2>
+                <h2 class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Filtreleme & Dönem Seçimi</h2>
                 <div class="flex flex-wrap gap-1.5">
                     <button onclick="setQuickFilter('today')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Bugün</button>
                     <button onclick="setQuickFilter('month')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Bu Ay</button>
@@ -244,23 +264,27 @@
             </div>
         </section>
 
-        <section id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print"></section>
+        <section id="summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print"></section>
 
         <section id="view-orders" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900">Günlük Sipariş Grupları</h1>
-                    <p class="text-xs text-slate-500">Siparişler karışmaması için tarih bazında tek satır listelenir.</p>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900">Günlük Sipariş Grupları</h1>
+                    <p class="text-xs text-slate-500">Siparişleri doğrudan silebilir, detaydan kalem yönetebilir veya tüm veriyi temizleyebilirsiniz.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700">Yedek İndir (JSON)</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="clearAllOrders()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white">Tüm Siparişleri Sil</button>
+                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700">Yedek İndir</button>
                     <label class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer">
                         Yedek Yükle
                         <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
                     </label>
                 </div>
             </div>
-            <div class="overflow-x-auto">
+
+            <div id="grouped-orders-mobile" class="md:hidden divide-y divide-slate-100"></div>
+
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
@@ -278,24 +302,24 @@
         </section>
 
         <section id="view-preview" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-                <div class="flex flex-wrap items-center gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                     <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
                         <input type="checkbox" id="include-images-pdf" checked class="w-4 h-4 rounded text-red-600">
-                        <span>Görselli PDF (Her görsel ayrı sayfada)</span>
+                        <span>Görselli PDF</span>
                     </label>
                     <select id="share-contact-select" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <option value="">Rehberden Kişi Seç...</option>
                     </select>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="shareWhatsApp()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">WhatsApp Gönder</button>
-                    <button onclick="shareEmail()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white">E-Posta Gönder</button>
-                    <button onclick="downloadPDF()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">PDF İndir</button>
+                    <button onclick="shareWhatsApp()" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">WhatsApp</button>
+                    <button onclick="shareEmail()" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white">E-Posta</button>
+                    <button onclick="downloadPDF()" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">PDF İndir</button>
                 </div>
             </div>
 
-            <div class="bg-slate-200/70 p-3 sm:p-6 rounded-2xl overflow-x-auto">
+            <div class="bg-slate-200/70 p-2 sm:p-6 rounded-2xl overflow-x-auto">
                 <div id="pdf-sheet">
                     <div class="pdf-header-grid">
                         <div class="pdf-logo-box">
@@ -308,29 +332,29 @@
                         </div>
                     </div>
                     <div id="pdf-units-container"></div>
-                    <div id="pdf-totals-box" class="p-4 border-t-2 border-black bg-slate-50 flex flex-wrap justify-end gap-6 text-sm font-bold"></div>
+                    <div id="pdf-totals-box" class="p-4 border-t-2 border-black bg-slate-50 flex flex-wrap justify-end gap-4 sm:gap-6 text-xs sm:text-sm font-bold"></div>
                 </div>
             </div>
         </section>
 
         <section id="view-reports" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                     <h3 class="text-base font-bold text-slate-900 mb-4">Birim Bazlı Harcama Raporu</h3>
                     <div id="report-by-unit" class="space-y-3 text-sm"></div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                     <h3 class="text-base font-bold text-slate-900 mb-4">Satın Alınan Yer (Tedarikçi) Raporu</h3>
                     <div id="report-by-vendor" class="space-y-3 text-sm"></div>
                 </div>
             </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                 <h3 class="text-base font-bold text-slate-900 mb-4">Aylık / Günlük Dönem Özeti</h3>
                 <div id="report-by-month" class="overflow-x-auto"></div>
             </div>
         </section>
 
-        <section id="view-contacts" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <section id="view-contacts" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-5">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">E-Posta & WhatsApp Rehberi</h3>
                 <p class="text-xs text-slate-500">Sipariş özetlerini hızlı göndermek için kişi tanımlayın.</p>
@@ -345,8 +369,8 @@
         </section>
     </main>
 
-    <div id="order-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div id="order-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="order-modal-title" class="text-lg font-bold text-slate-900">Yeni Sipariş Kalemi</h3>
                 <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
@@ -442,23 +466,23 @@
         </div>
     </div>
 
-    <div id="detail-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-5xl w-full p-6 shadow-2xl max-h-[92vh] flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+    <div id="detail-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-2 sm:p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
                 <div>
                     <h3 id="detail-modal-title" class="text-lg font-bold text-slate-900">Sipariş Detayı</h3>
                     <p id="detail-modal-subtitle" class="text-xs text-slate-500"></p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <label class="text-xs font-semibold text-slate-600">Toplu Tarih:</label>
                     <input type="date" id="bulk-date-input" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
                     <button onclick="applyBulkDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">Tarihi Güncelle</button>
-                    <button onclick="openDateInPreview()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white">Bu Günü PDF'de Aç</button>
+                    <button onclick="openDateInPreview()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white">PDF'de Aç</button>
+                    <button onclick="deleteDateGroup(currentDetailDate)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-red-700 text-white">Günü Sil</button>
                     <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
                 </div>
             </div>
             <div class="overflow-auto flex-1 mt-4">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
                             <th class="py-2.5 px-3">Birim</th>
@@ -487,10 +511,11 @@
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-[90vw]"></div>
 
     <script>
         const STORAGE_KEY = 'dogan_tekstil_orders_v1';
+        const SEEDED_KEY = 'dogan_tekstil_seeded_v1';
         const CONTACTS_KEY = 'dogan_tekstil_contacts_v1';
         const AUTH_KEY = 'dogan_tekstil_auth_v1';
         const SESSION_KEY = 'dogan_tekstil_session_v1';
@@ -618,7 +643,19 @@
             showToast('Logo varsayılana döndürüldü.', 'info');
         }
         function loadState() {
-            try { orders = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_ORDERS.slice(); } catch (e) { orders = DEFAULT_ORDERS.slice(); }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    orders = Array.isArray(parsed) ? parsed : [];
+                } else if (!localStorage.getItem(SEEDED_KEY)) {
+                    orders = DEFAULT_ORDERS.slice();
+                    localStorage.setItem(SEEDED_KEY, '1');
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+                } else {
+                    orders = [];
+                }
+            } catch (e) { orders = []; }
             try { contacts = JSON.parse(localStorage.getItem(CONTACTS_KEY)) || DEFAULT_CONTACTS.slice(); } catch (e) { contacts = DEFAULT_CONTACTS.slice(); }
         }
         function saveState() {
@@ -651,8 +688,8 @@
             ['orders', 'preview', 'reports', 'contacts'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
                 document.getElementById(`tab-${t}`).className = t === tab
-                    ? 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white transition'
-                    : 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+                    ? 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white transition whitespace-nowrap shrink-0'
+                    : 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap shrink-0';
             });
             if (tab === 'preview') renderPDFPreview();
             if (tab === 'reports') renderReports();
@@ -707,18 +744,23 @@
             const t = sumByCurrency(filtered);
             const days = new Set(filtered.map(o => o.date)).size;
             document.getElementById('summary-cards').innerHTML = `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Sipariş Günü / Kalem</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${days} Gün <span class="text-sm font-semibold text-slate-400">/ ${filtered.length} Kalem</span></div></div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam TL (₺)</div><div class="text-2xl font-extrabold text-red-700 mt-1">${formatMoney(t.TRY, 'TRY').text}</div></div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam EURO (€)</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${formatMoney(t.EUR, 'EUR').text}</div></div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam DOLAR ($)</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${formatMoney(t.USD, 'USD').text}</div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Gün / Kalem</div><div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${days} <span class="text-xs sm:text-sm font-semibold text-slate-400">/ ${filtered.length}</span></div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam TL (₺)</div><div class="text-xl sm:text-2xl font-extrabold text-red-700 mt-1">${formatMoney(t.TRY, 'TRY').text}</div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam EURO (€)</div><div class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">${formatMoney(t.EUR, 'EUR').text}</div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam DOLAR ($)</div><div class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">${formatMoney(t.USD, 'USD').text}</div></div>
             `;
         }
         function renderGroupedOrders(filtered) {
             const tbody = document.getElementById('grouped-orders-body');
+            const mobileBox = document.getElementById('grouped-orders-mobile');
             const groups = {};
             filtered.forEach(i => { (groups[i.date] = groups[i.date] || []).push(i); });
             const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-            if (!dates.length) { tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Kayıt bulunamadı.</td></tr>'; return; }
+            if (!dates.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Kayıt bulunamadı.</td></tr>';
+                mobileBox.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Kayıt bulunamadı.</div>';
+                return;
+            }
             tbody.innerHTML = dates.map(date => {
                 const items = groups[date];
                 const units = [...new Set(items.map(i => (i.unit || '').toUpperCase()))];
@@ -735,9 +777,49 @@
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <button onclick="openDetailModal('${date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-white">Detay</button>
                             <button onclick="openDateInPreview('${date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white ml-1">PDF</button>
+                            <button onclick="deleteDateGroup('${date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-800 ml-1">Sil</button>
                         </td>
                     </tr>`;
             }).join('');
+
+            mobileBox.innerHTML = dates.map(date => {
+                const items = groups[date];
+                const units = [...new Set(items.map(i => (i.unit || '').toUpperCase()))];
+                const totals = sumByCurrency(items);
+                const badges = ['TRY', 'EUR', 'USD'].filter(c => totals[c] > 0).map(c => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold text-xs">${formatMoney(totals[c], c).text}</span>`).join(' ');
+                return `
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-slate-900">${formatDateTR(date)}</span>
+                            <span class="text-xs font-semibold text-slate-500">${items.length} kalem</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1">${units.map(u => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-100">${escapeHtml(u)}</span>`).join('')}</div>
+                        <div class="flex flex-wrap gap-1.5">${badges || '<span class="text-xs text-slate-400">0,00</span>'}</div>
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <button onclick="openDetailModal('${date}')" class="py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white">Detay</button>
+                            <button onclick="openDateInPreview('${date}')" class="py-2 rounded-lg text-xs font-semibold bg-red-600 text-white">PDF</button>
+                            <button onclick="deleteDateGroup('${date}')" class="py-2 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800">Sil</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+        function deleteDateGroup(date) {
+            if (!date) return;
+            if (!confirm(`${formatDateTR(date)} tarihindeki tüm sipariş kalemleri silinsin mi?`)) return;
+            orders = orders.filter(o => o.date !== date);
+            saveState();
+            renderAll();
+            if (currentDetailDate === date) closeDetailModal();
+            showToast(`${formatDateTR(date)} siparişi silindi.`, 'info');
+        }
+        function clearAllOrders() {
+            if (!orders.length) { showToast('Silinecek sipariş yok.', 'info'); return; }
+            if (!confirm('Tüm siparişler silinsin mi? (İsterseniz önce Yedek İndir yapabilirsiniz.)')) return;
+            orders = [];
+            saveState();
+            renderAll();
+            closeDetailModal();
+            showToast('Tüm siparişler silindi.', 'info');
         }
         function openDetailModal(date) {
             currentDetailDate = date;
@@ -870,11 +952,11 @@
             renderB('report-by-vendor', o => o.vendor);
             const mm = {};
             filtered.forEach(o => { const m = (o.date || '').slice(0, 7) || '-'; if (!mm[m]) mm[m] = { count: 0, TRY: 0, EUR: 0, USD: 0 }; mm[m].count++; mm[m][o.currency || 'TRY'] += Number(o.price) || 0; });
-            document.getElementById('report-by-month').innerHTML = `<table class="w-full text-sm"><thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-2 px-3 text-left">Dönem</th><th class="py-2 px-3 text-center">Kalem</th><th class="py-2 px-3 text-right">TL</th><th class="py-2 px-3 text-right">EURO</th><th class="py-2 px-3 text-right">DOLAR</th></tr></thead><tbody class="divide-y">${Object.keys(mm).sort().reverse().map(m => `<tr><td class="py-2 px-3 font-bold">${m}</td><td class="py-2 px-3 text-center">${mm[m].count}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].TRY, 'TRY').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].EUR, 'EUR').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].USD, 'USD').text}</td></tr>`).join('')}</tbody></table>`;
+            document.getElementById('report-by-month').innerHTML = `<table class="w-full text-sm min-w-[460px]"><thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-2 px-3 text-left">Dönem</th><th class="py-2 px-3 text-center">Kalem</th><th class="py-2 px-3 text-right">TL</th><th class="py-2 px-3 text-right">EURO</th><th class="py-2 px-3 text-right">DOLAR</th></tr></thead><tbody class="divide-y">${Object.keys(mm).sort().reverse().map(m => `<tr><td class="py-2 px-3 font-bold">${m}</td><td class="py-2 px-3 text-center">${mm[m].count}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].TRY, 'TRY').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].EUR, 'EUR').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].USD, 'USD').text}</td></tr>`).join('')}</tbody></table>`;
         }
         function renderContacts() {
             document.getElementById('share-contact-select').innerHTML = '<option value="">Rehberden Kişi Seç...</option>' + contacts.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-            document.getElementById('contacts-list').innerHTML = contacts.map(c => `<div class="p-3.5 flex justify-between items-center"><div><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.email || '-')} • ${escapeHtml(c.phone || '-')}</div></div><button onclick="deleteContact('${c.id}')" class="px-3 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Sil</button></div>`).join('') || '<div class="p-4 text-sm text-slate-400">Kişi yok.</div>';
+            document.getElementById('contacts-list').innerHTML = contacts.map(c => `<div class="p-3.5 flex justify-between items-center gap-2"><div><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.email || '-')} • ${escapeHtml(c.phone || '-')}</div></div><button onclick="deleteContact('${c.id}')" class="px-3 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Sil</button></div>`).join('') || '<div class="p-4 text-sm text-slate-400">Kişi yok.</div>';
         }
         function addContact(e) {
             e.preventDefault();
