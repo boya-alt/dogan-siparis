@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doğan Tekstil - Satınalma Siparişi Yönetimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        #pdf-sheet {
+            width: 1120px;
+            max-width: 100%;
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .pdf-header-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr 210px;
+            border-bottom: 2px solid #000000;
+        }
+        .pdf-logo-box {
+            border-right: 2px solid #000000;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            min-width: 0;
+        }
+        .pdf-logo-box img {
+            width: 100%;
+            max-width: 326px;
+            height: 86px;
+            object-fit: contain;
+            display: block;
+        }
+        .pdf-title-box {
+            border-right: 2px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 12px;
+            text-align: center;
+        }
+        .pdf-date-box {
+            padding: 8px 12px;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .pdf-unit-title {
+            text-align: center;
+            font-size: 23px;
+            font-weight: 800;
+            padding: 10px 8px;
+            border-bottom: 1.5px solid #000000;
+            border-top: 1.5px solid #000000;
+            text-transform: uppercase;
+            background: #ffffff;
+        }
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .pdf-table th, .pdf-table td {
+            border: 1px solid #000000;
+            padding: 7px 9px;
+            font-size: 13px;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+        .pdf-table th {
+            font-weight: 700;
+            text-align: center;
+            background: #ffffff;
+        }
+        .price-cell {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .toast-enter {
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            #pdf-sheet { border: 2px solid #000; width: 100%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 bg-white px-3.5 py-1.5 rounded-lg shrink-0">
+                <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="h-10 w-auto max-w-[200px] object-contain block">
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-1.5">
+                <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white transition">
+                    Siparişler
+                </button>
+                <button onclick="switchTab('preview')" id="tab-preview" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    PDF Önizleme & Gönder
+                </button>
+                <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    Raporlar
+                </button>
+                <button onclick="switchTab('contacts')" id="tab-contacts" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    Rehber
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openAuthSettingsModal()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Şifre Değiştir
+                </button>
+                <button onclick="logoutAuth()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-red-700 text-slate-200 border border-slate-700 transition">
+                    Çıkış
+                </button>
+                <button onclick="openOrderModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+                    + Yeni Sipariş Kalemi
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="auth-gate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-7 shadow-2xl border border-slate-200">
+            <div class="flex justify-center mb-5 px-2">
+                <img data-brand-logo src="" alt="Doğan Tekstil Logo" class="w-full max-w-[420px] h-auto max-h-32 object-contain block">
+            </div>
+            <h1 class="text-xl font-extrabold text-slate-900 text-center">Satınalma Siparişi Girişi</h1>
+            <p class="text-xs text-slate-500 text-center mt-1 mb-5">Devam etmek için kullanıcı adı ve şifrenizi girin.</p>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kullanıcı Adı</label>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="HASAN" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Şifre</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Şifreniz" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm">
+                </div>
+                <p id="login-error" class="text-xs font-semibold text-red-600 hidden">Kullanıcı adı veya şifre hatalı.</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold shadow transition">
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="auth-settings-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Giriş Bilgilerini Değiştir</h3>
+                <button onclick="closeAuthSettingsModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <form onsubmit="saveAuthSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kullanıcı Adı</label>
+                    <input type="text" id="settings-username" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Yeni Şifre</label>
+                    <input type="text" id="settings-password" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Logo Görseli (Site + PDF)</label>
+                    <input type="file" id="settings-logo-file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-[11px] text-slate-500">Kendi görsel dosyanızı seçin; yeniden çizilmez.</span>
+                        <button type="button" onclick="resetBrandLogo()" class="text-xs font-semibold text-red-600 hover:underline">Varsayılana Dön</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAuthSettingsModal()" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 text-slate-700">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Filtreleme & Dönem Seçimi</h2>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="setQuickFilter('today')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Bugün</button>
+                    <button onclick="setQuickFilter('month')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Bu Ay</button>
+                    <button onclick="setQuickFilter('dec2026')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Aralık 2026</button>
+                    <button onclick="resetFilters()" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-red-50 hover:bg-red-100 text-red-700">Tümünü Göster</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Başlangıç Tarihi</label>
+                    <input type="date" id="filter-start" onchange="renderAll()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Bitiş Tarihi</label>
+                    <input type="date" id="filter-end" onchange="renderAll()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Birim</label>
+                    <select id="filter-unit" onchange="renderAll()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <option value="">Tüm Birimler</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Satın Alınan Yer</label>
+                    <select id="filter-vendor" onchange="renderAll()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <option value="">Tüm Tedarikçiler</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Malzeme / Makine Ara</label>
+                    <input type="text" id="filter-search" oninput="renderAll()" placeholder="Rulman, boya, ekmek..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+        </section>
+
+        <section id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print"></section>
+
+        <section id="view-orders" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900">Günlük Sipariş Grupları</h1>
+                    <p class="text-xs text-slate-500">Siparişler karışmaması için tarih bazında tek satır listelenir.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700">Yedek İndir (JSON)</button>
+                    <label class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer">
+                        Yedek Yükle
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                            <th class="py-3 px-4">Tarih</th>
+                            <th class="py-3 px-4">Birimler</th>
+                            <th class="py-3 px-4 text-center">Kalem</th>
+                            <th class="py-3 px-4 text-center">Görsel</th>
+                            <th class="py-3 px-4 text-right">Toplam Tutarlar</th>
+                            <th class="py-3 px-4 text-right">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grouped-orders-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-preview" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-4">
+                    <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="include-images-pdf" checked class="w-4 h-4 rounded text-red-600">
+                        <span>Görselli PDF (Her görsel ayrı sayfada)</span>
+                    </label>
+                    <select id="share-contact-select" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <option value="">Rehberden Kişi Seç...</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="shareWhatsApp()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">WhatsApp Gönder</button>
+                    <button onclick="shareEmail()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white">E-Posta Gönder</button>
+                    <button onclick="downloadPDF()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">PDF İndir</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-200/70 p-3 sm:p-6 rounded-2xl overflow-x-auto">
+                <div id="pdf-sheet">
+                    <div class="pdf-header-grid">
+                        <div class="pdf-logo-box">
+                            <img data-brand-logo src="" alt="Doğan Tekstil Logo">
+                        </div>
+                        <div class="pdf-title-box">SATINALMA SİPARİŞİ</div>
+                        <div class="pdf-date-box">
+                            <div id="pdf-date-label">TARİH : -</div>
+                            <div id="pdf-count-label" class="text-xs font-medium text-slate-700 mt-1"></div>
+                        </div>
+                    </div>
+                    <div id="pdf-units-container"></div>
+                    <div id="pdf-totals-box" class="p-4 border-t-2 border-black bg-slate-50 flex flex-wrap justify-end gap-6 text-sm font-bold"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-reports" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="text-base font-bold text-slate-900 mb-4">Birim Bazlı Harcama Raporu</h3>
+                    <div id="report-by-unit" class="space-y-3 text-sm"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="text-base font-bold text-slate-900 mb-4">Satın Alınan Yer (Tedarikçi) Raporu</h3>
+                    <div id="report-by-vendor" class="space-y-3 text-sm"></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-4">Aylık / Günlük Dönem Özeti</h3>
+                <div id="report-by-month" class="overflow-x-auto"></div>
+            </div>
+        </section>
+
+        <section id="view-contacts" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">E-Posta & WhatsApp Rehberi</h3>
+                <p class="text-xs text-slate-500">Sipariş özetlerini hızlı göndermek için kişi tanımlayın.</p>
+            </div>
+            <form onsubmit="addContact(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input type="text" id="contact-name" required placeholder="Ad Soyad / Departman" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <input type="email" id="contact-email" placeholder="ornek@dogantekstil.com" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <input type="tel" id="contact-phone" placeholder="905XXXXXXXXX" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <button type="submit" class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2">Kişi Ekle</button>
+            </form>
+            <div id="contacts-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl"></div>
+        </section>
+    </main>
+
+    <div id="order-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="order-modal-title" class="text-lg font-bold text-slate-900">Yeni Sipariş Kalemi</h3>
+                <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <form onsubmit="saveOrder(event)" class="space-y-4">
+                <input type="hidden" id="order-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarih</label>
+                        <input type="date" id="order-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Birim</label>
+                        <input type="text" id="order-unit" list="unit-suggestions" required placeholder="BOYAHANE, YEMEKHANE, ÖRGÜ..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+                        <datalist id="unit-suggestions">
+                            <option value="BOYAHANE">
+                            <option value="YEMEKHANE">
+                            <option value="ÖRGÜ">
+                            <option value="İPLİK">
+                            <option value="BAKIM ONARIM">
+                            <option value="RAM / FİNİSAJ">
+                            <option value="DEPO / SEVKİYAT">
+                        </datalist>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Malzeme Cinsi</label>
+                    <input type="text" id="order-material" required placeholder="Örn: 6209 Rulman" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Miktar</label>
+                        <input type="number" step="0.01" id="order-qty" required value="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Birim Cinsi</label>
+                        <select id="order-qty-unit" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <option value="ADET">ADET</option>
+                            <option value="KG">KG</option>
+                            <option value="LİTRE">LİTRE</option>
+                            <option value="KOLİ">KOLİ</option>
+                            <option value="METRE">METRE</option>
+                            <option value="PAKET">PAKET</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Fiyat</label>
+                        <input type="number" step="0.01" id="order-price" required value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
+                        <select id="order-currency" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <option value="TRY">₺ TL</option>
+                            <option value="EUR">€ EURO</option>
+                            <option value="USD">$ DOLAR</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Makine / Açıklama</label>
+                        <input type="text" id="order-machine" placeholder="1250-1 Boya Makinesi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Satın Alınan Yer</label>
+                        <input type="text" id="order-vendor" placeholder="Tedarikçi / Firma Adı" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="border border-dashed border-slate-300 rounded-xl p-3 bg-slate-50">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label class="text-xs font-semibold text-slate-700">Malzeme Görseli (İsteğe Bağlı)</label>
+                        <div class="flex gap-2">
+                            <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+                                Galeri / Dosya
+                                <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                            </label>
+                            <label class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+                                Kamera
+                                <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="order-image-preview" class="hidden items-center gap-3 mt-2">
+                        <img id="order-image-thumb" src="" alt="Önizleme" class="w-16 h-16 object-cover rounded-lg border">
+                        <button type="button" onclick="clearOrderImage()" class="text-xs font-semibold text-red-600 hover:underline">Görseli Kaldır</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeOrderModal()" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 text-slate-700">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="detail-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-5xl w-full p-6 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                <div>
+                    <h3 id="detail-modal-title" class="text-lg font-bold text-slate-900">Sipariş Detayı</h3>
+                    <p id="detail-modal-subtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-600">Toplu Tarih:</label>
+                    <input type="date" id="bulk-date-input" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+                    <button onclick="applyBulkDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">Tarihi Güncelle</button>
+                    <button onclick="openDateInPreview()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white">Bu Günü PDF'de Aç</button>
+                    <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
+                </div>
+            </div>
+            <div class="overflow-auto flex-1 mt-4">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                            <th class="py-2.5 px-3">Birim</th>
+                            <th class="py-2.5 px-3">Malzeme</th>
+                            <th class="py-2.5 px-3">Miktar</th>
+                            <th class="py-2.5 px-3">Makine</th>
+                            <th class="py-2.5 px-3">Satın Alınan Yer</th>
+                            <th class="py-2.5 px-3 text-right">Fiyat</th>
+                            <th class="py-2.5 px-3 text-center">Görsel</th>
+                            <th class="py-2.5 px-3 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-modal-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+        <div class="max-w-3xl w-full bg-white rounded-2xl p-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h4 id="image-modal-title" class="text-sm font-bold text-slate-800">Malzeme Görseli</h4>
+                <button onclick="closeImageModal()" class="text-slate-500 hover:text-slate-900 text-xl font-bold">&times;</button>
+            </div>
+            <img id="image-modal-img" src="" alt="Büyük Görsel" class="w-full max-h-[75vh] object-contain rounded-lg bg-slate-100">
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+    <script>
+        const STORAGE_KEY = 'dogan_tekstil_orders_v1';
+        const CONTACTS_KEY = 'dogan_tekstil_contacts_v1';
+        const AUTH_KEY = 'dogan_tekstil_auth_v1';
+        const SESSION_KEY = 'dogan_tekstil_session_v1';
+        const LOGO_KEY = 'dogan_tekstil_logo_v6';
+        const UNIFIED_DOGAN_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 577" width="2048" height="577">' +
+            '<rect width="2048" height="577" fill="#ffffff"/>' +
+            '<g fill="#c90f1e">' +
+            '<polygon points="0,0 128,0 302,520 0,244"/>' +
+            '<polygon points="0,393 298,554 316,577 0,577"/>' +
+            '<path d="M308,0 C512,0 607,138 607,288 C607,454 495,577 316,577 L270,577 C445,568 542,452 542,288 C542,164 462,93 308,93 Z"/>' +
+            '<path d="M308,191 C432,191 500,268 500,378 C500,484 422,554 318,554 L298,554 C394,544 438,476 438,378 C438,298 386,258 308,258 Z"/>' +
+            '<path d="M308,352 C356,352 375,385 375,428 C375,478 345,512 308,512 Z"/>' +
+            '</g>' +
+            '<text x="670" y="400" font-family="Georgia, \'Times New Roman\', serif" font-size="255" font-weight="700" fill="#050505" letter-spacing="-5">D<tspan font-size="176">OĞAN</tspan></text>' +
+            '<text x="1420" y="400" font-family="Inter, Arial, sans-serif" font-size="196" font-weight="700" fill="#050505" letter-spacing="-3">T<tspan font-size="136">EKSTİL</tspan></text>' +
+            '</svg>'
+        );
+        const DEFAULT_BRAND_LOGO = UNIFIED_DOGAN_LOGO;
+        const DEFAULT_AUTH = { username: 'HASAN', password: '1234' };
+        const CURRENCY_META = {
+            TRY: { symbol: '₺', label: 'TL' },
+            EUR: { symbol: '€', label: 'EURO' },
+            USD: { symbol: '$', label: 'DOLAR' }
+        };
+
+        const DEFAULT_ORDERS = [
+            { id: 'o1', date: '2026-12-19', unit: 'BOYAHANE', material: 'G6 40\'LIK SİLİSYUM KARBON SALMASTRA', qty: 3, qtyUnit: 'ADET', machine: '1250-1 BOYA MAKİNESİ', vendor: 'Kardeşler Teknik', price: 8850, currency: 'TRY', image: '' },
+            { id: 'o2', date: '2026-12-19', unit: 'BOYAHANE', material: '40/52/7 YAĞ KEÇESİ', qty: 4, qtyUnit: 'ADET', machine: '1250-1 BOYA MAKİNESİ', vendor: 'Rulman Dünyası', price: 120, currency: 'TRY', image: '' },
+            { id: 'o3', date: '2026-12-19', unit: 'YEMEKHANE', material: 'EKMEK', qty: 110, qtyUnit: 'ADET', machine: '', vendor: 'Merkez Unlu Mamuller', price: 0, currency: 'TRY', image: '' }
+        ];
+
+        const DEFAULT_CONTACTS = [
+            { id: 'c1', name: 'Satınalma Müdürü', email: 'satinalma@dogantekstil.com', phone: '905300000001' },
+            { id: 'c2', name: 'Muhasebe Departmanı', email: 'muhasebe@dogantekstil.com', phone: '905300000002' }
+        ];
+
+        let orders = [];
+        let contacts = [];
+        let authConfig = { ...DEFAULT_AUTH };
+        let currentModalImage = '';
+        let currentDetailDate = '';
+
+        function loadAuthState() {
+            try {
+                const raw = localStorage.getItem(AUTH_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    authConfig = {
+                        username: String(parsed.username ?? DEFAULT_AUTH.username),
+                        password: String(parsed.password ?? DEFAULT_AUTH.password)
+                    };
+                }
+            } catch (e) { authConfig = { ...DEFAULT_AUTH }; }
+        }
+        function isLoggedIn() { return sessionStorage.getItem(SESSION_KEY) === '1'; }
+        function syncAuthGate() {
+            const gate = document.getElementById('auth-gate');
+            if (!gate) return;
+            if (isLoggedIn()) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+            else { gate.classList.remove('hidden'); gate.classList.add('flex'); }
+        }
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = (document.getElementById('login-username').value || '').trim().toUpperCase();
+            const p = document.getElementById('login-password').value || '';
+            if (u === authConfig.username.toUpperCase() && p === authConfig.password) {
+                sessionStorage.setItem(SESSION_KEY, '1');
+                syncAuthGate();
+                showToast(`Hoş geldiniz, ${u}.`, 'success');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+        function logoutAuth() { sessionStorage.removeItem(SESSION_KEY); syncAuthGate(); showToast('Çıkış yapıldı.', 'info'); }
+        function openAuthSettingsModal() {
+            document.getElementById('settings-username').value = authConfig.username;
+            document.getElementById('settings-password').value = authConfig.password;
+            const m = document.getElementById('auth-settings-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeAuthSettingsModal() {
+            const m = document.getElementById('auth-settings-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function saveAuthSettings(e) {
+            e.preventDefault();
+            const u = (document.getElementById('settings-username').value || '').trim().toUpperCase();
+            const p = document.getElementById('settings-password').value ?? '';
+            if (!u) return;
+            authConfig = { username: u, password: String(p) };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(authConfig));
+            closeAuthSettingsModal();
+            showToast('Giriş bilgileri güncellendi.', 'success');
+        }
+        function applyBrandLogo(dataUrl) {
+            const src = (typeof dataUrl === 'string' && dataUrl.trim()) ? dataUrl : DEFAULT_BRAND_LOGO;
+            document.querySelectorAll('img[data-brand-logo]').forEach(img => {
+                img.decoding = 'sync';
+                img.onerror = function () { this.onerror = null; this.src = DEFAULT_BRAND_LOGO; };
+                if (img.src !== src) img.src = src;
+            });
+        }
+        function loadBrandLogo() {
+            try { applyBrandLogo(localStorage.getItem(LOGO_KEY) || DEFAULT_BRAND_LOGO); }
+            catch (e) { applyBrandLogo(DEFAULT_BRAND_LOGO); }
+        }
+        function handleBrandLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const raw = ev.target.result;
+                if (typeof raw === 'string' && raw.startsWith('data:image/')) {
+                    localStorage.setItem(LOGO_KEY, raw);
+                    applyBrandLogo(raw);
+                    showToast('Logo kaydedildi.', 'success');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        function resetBrandLogo() {
+            localStorage.removeItem(LOGO_KEY);
+            applyBrandLogo(DEFAULT_BRAND_LOGO);
+            showToast('Logo varsayılana döndürüldü.', 'info');
+        }
+        function loadState() {
+            try { orders = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_ORDERS.slice(); } catch (e) { orders = DEFAULT_ORDERS.slice(); }
+            try { contacts = JSON.parse(localStorage.getItem(CONTACTS_KEY)) || DEFAULT_CONTACTS.slice(); } catch (e) { contacts = DEFAULT_CONTACTS.slice(); }
+        }
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+        }
+        function showToast(message, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-700 text-white', error: 'bg-red-700 text-white', info: 'bg-slate-900 text-white' };
+            const el = document.createElement('div');
+            el.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = message;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+        function formatDateTR(iso) {
+            if (!iso) return '-';
+            const p = iso.split('-');
+            return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+        }
+        function formatMoney(amount, currency = 'TRY') {
+            const num = Number(amount) || 0;
+            const meta = CURRENCY_META[currency] || CURRENCY_META.TRY;
+            return { symbol: meta.symbol, formatted: num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), text: `${meta.symbol} ${num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` };
+        }
+        function escapeHtml(val) {
+            return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function switchTab(tab) {
+            ['orders', 'preview', 'reports', 'contacts'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-${t}`).className = t === tab
+                    ? 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white transition'
+                    : 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+            });
+            if (tab === 'preview') renderPDFPreview();
+            if (tab === 'reports') renderReports();
+            if (tab === 'contacts') renderContacts();
+        }
+        function populateFilterOptions() {
+            const uSel = document.getElementById('filter-unit');
+            const vSel = document.getElementById('filter-vendor');
+            const pu = uSel.value, pv = vSel.value;
+            const units = [...new Set(orders.map(o => (o.unit || '').toUpperCase()).filter(Boolean))].sort();
+            const vendors = [...new Set(orders.map(o => (o.vendor || '').trim()).filter(Boolean))].sort();
+            uSel.innerHTML = '<option value="">Tüm Birimler</option>' + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+            vSel.innerHTML = '<option value="">Tüm Tedarikçiler</option>' + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+            uSel.value = units.includes(pu) ? pu : '';
+            vSel.value = vendors.includes(pv) ? pv : '';
+        }
+        function setQuickFilter(mode) {
+            const s = document.getElementById('filter-start'), e = document.getElementById('filter-end');
+            const now = new Date();
+            if (mode === 'today') { const iso = now.toISOString().slice(0, 10); s.value = iso; e.value = iso; }
+            else if (mode === 'month') {
+                const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+                s.value = `${y}-${m}-01`; e.value = `${y}-${m}-${new Date(y, now.getMonth() + 1, 0).getDate()}`;
+            } else if (mode === 'dec2026') { s.value = '2026-12-01'; e.value = '2026-12-31'; }
+            renderAll();
+        }
+        function resetFilters() {
+            ['filter-start', 'filter-end', 'filter-unit', 'filter-vendor', 'filter-search'].forEach(id => document.getElementById(id).value = '');
+            renderAll();
+        }
+        function getFilteredOrders() {
+            const s = document.getElementById('filter-start').value;
+            const e = document.getElementById('filter-end').value;
+            const u = document.getElementById('filter-unit').value;
+            const v = document.getElementById('filter-vendor').value;
+            const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+            return orders.filter(o => {
+                if (s && o.date < s) return false;
+                if (e && o.date > e) return false;
+                if (u && (o.unit || '').toUpperCase() !== u) return false;
+                if (v && (o.vendor || '') !== v) return false;
+                if (q && !`${o.material} ${o.machine} ${o.unit} ${o.vendor}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+        }
+        function sumByCurrency(items) {
+            const t = { TRY: 0, EUR: 0, USD: 0 };
+            items.forEach(i => { t[CURRENCY_META[i.currency] ? i.currency : 'TRY'] += Number(i.price) || 0; });
+            return t;
+        }
+        function renderSummaryCards(filtered) {
+            const t = sumByCurrency(filtered);
+            const days = new Set(filtered.map(o => o.date)).size;
+            document.getElementById('summary-cards').innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Sipariş Günü / Kalem</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${days} Gün <span class="text-sm font-semibold text-slate-400">/ ${filtered.length} Kalem</span></div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam TL (₺)</div><div class="text-2xl font-extrabold text-red-700 mt-1">${formatMoney(t.TRY, 'TRY').text}</div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam EURO (€)</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${formatMoney(t.EUR, 'EUR').text}</div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">Toplam DOLAR ($)</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${formatMoney(t.USD, 'USD').text}</div></div>
+            `;
+        }
+        function renderGroupedOrders(filtered) {
+            const tbody = document.getElementById('grouped-orders-body');
+            const groups = {};
+            filtered.forEach(i => { (groups[i.date] = groups[i.date] || []).push(i); });
+            const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+            if (!dates.length) { tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Kayıt bulunamadı.</td></tr>'; return; }
+            tbody.innerHTML = dates.map(date => {
+                const items = groups[date];
+                const units = [...new Set(items.map(i => (i.unit || '').toUpperCase()))];
+                const imgCount = items.filter(i => i.image).length;
+                const totals = sumByCurrency(items);
+                const badges = ['TRY', 'EUR', 'USD'].filter(c => totals[c] > 0).map(c => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold text-xs ml-1">${formatMoney(totals[c], c).text}</span>`).join('');
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${formatDateTR(date)}</td>
+                        <td class="py-3.5 px-4"><div class="flex flex-wrap gap-1">${units.map(u => `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-100">${escapeHtml(u)}</span>`).join('')}</div></td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${items.length}</td>
+                        <td class="py-3.5 px-4 text-center text-xs text-slate-500">${imgCount ? `${imgCount} adet` : '-'}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">${badges || '<span class="text-slate-400 text-xs">0,00</span>'}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button onclick="openDetailModal('${date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-white">Detay</button>
+                            <button onclick="openDateInPreview('${date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white ml-1">PDF</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+        function openDetailModal(date) {
+            currentDetailDate = date;
+            document.getElementById('bulk-date-input').value = date;
+            const dayItems = orders.filter(o => o.date === date);
+            document.getElementById('detail-modal-title').textContent = `${formatDateTR(date)} Sipariş Detayı`;
+            document.getElementById('detail-modal-subtitle').textContent = `${dayItems.length} kalem sipariş`;
+            document.getElementById('detail-modal-body').innerHTML = dayItems.map(item => `
+                <tr>
+                    <td class="py-2.5 px-3 font-semibold text-red-700">${escapeHtml(item.unit)}</td>
+                    <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(item.material)}</td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">${item.qty} ${escapeHtml(item.qtyUnit || 'ADET')}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.machine || '-')}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.vendor || '-')}</td>
+                    <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${formatMoney(item.price, item.currency).text}</td>
+                    <td class="py-2.5 px-3 text-center">${item.image ? `<img src="${item.image}" onclick="openImageModal('${item.id}')" class="w-10 h-10 object-cover rounded cursor-pointer inline-block border">` : '-'}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <button onclick="editOrder('${item.id}')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 text-xs font-semibold">Düzenle</button>
+                        <button onclick="deleteOrder('${item.id}')" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-xs font-semibold ml-1">Sil</button>
+                    </td>
+                </tr>`).join('');
+            const m = document.getElementById('detail-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeDetailModal() { const m = document.getElementById('detail-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function applyBulkDate() {
+            const nd = document.getElementById('bulk-date-input').value;
+            if (!nd || !currentDetailDate) return;
+            orders.forEach(o => { if (o.date === currentDetailDate) o.date = nd; });
+            saveState(); renderAll(); openDetailModal(nd); showToast('Tarih güncellendi.', 'success');
+        }
+        function openDateInPreview(date) {
+            const td = date || currentDetailDate;
+            if (td) { document.getElementById('filter-start').value = td; document.getElementById('filter-end').value = td; renderAll(); }
+            closeDetailModal(); switchTab('preview');
+        }
+        function openOrderModal(order = null) {
+            document.getElementById('order-id').value = order ? order.id : '';
+            document.getElementById('order-date').value = order ? order.date : (currentDetailDate || new Date().toISOString().slice(0, 10));
+            document.getElementById('order-unit').value = order ? order.unit : 'BOYAHANE';
+            document.getElementById('order-material').value = order ? order.material : '';
+            document.getElementById('order-qty').value = order ? order.qty : 1;
+            document.getElementById('order-qty-unit').value = order ? (order.qtyUnit || 'ADET') : 'ADET';
+            document.getElementById('order-price').value = order ? order.price : 0;
+            document.getElementById('order-currency').value = order ? (order.currency || 'TRY') : 'TRY';
+            document.getElementById('order-machine').value = order ? (order.machine || '') : '';
+            document.getElementById('order-vendor').value = order ? (order.vendor || '') : '';
+            currentModalImage = order ? (order.image || '') : '';
+            updateOrderImagePreview();
+            const m = document.getElementById('order-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeOrderModal() { const m = document.getElementById('order-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function editOrder(id) { const item = orders.find(o => o.id === id); if (!item) return; closeDetailModal(); openOrderModal(item); }
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id); saveState(); renderAll(); showToast('Silindi.', 'info');
+            if (currentDetailDate && orders.some(o => o.date === currentDetailDate)) openDetailModal(currentDetailDate); else closeDetailModal();
+        }
+        function saveOrder(e) {
+            e.preventDefault();
+            const id = document.getElementById('order-id').value;
+            const payload = {
+                id: id || ('o_' + Date.now()),
+                date: document.getElementById('order-date').value,
+                unit: document.getElementById('order-unit').value.trim().toUpperCase(),
+                material: document.getElementById('order-material').value.trim(),
+                qty: Number(document.getElementById('order-qty').value) || 0,
+                qtyUnit: document.getElementById('order-qty-unit').value,
+                price: Number(document.getElementById('order-price').value) || 0,
+                currency: document.getElementById('order-currency').value,
+                machine: document.getElementById('order-machine').value.trim(),
+                vendor: document.getElementById('order-vendor').value.trim(),
+                image: currentModalImage || ''
+            };
+            if (id) { const idx = orders.findIndex(o => o.id === id); if (idx !== -1) orders[idx] = payload; } else orders.push(payload);
+            saveState(); closeOrderModal(); renderAll(); showToast('Kaydedildi.', 'success');
+        }
+        function handleImageUpload(event) {
+            const file = event.target.files && event.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 900; let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; } else { w = Math.round(w * maxDim / h); h = maxDim; } }
+                    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    currentModalImage = c.toDataURL('image/jpeg', 0.65); updateOrderImagePreview();
+                };
+                img.src = ev.target.result;
+            };
+            r.readAsDataURL(file);
+        }
+        function clearOrderImage() { currentModalImage = ''; updateOrderImagePreview(); }
+        function updateOrderImagePreview() {
+            const box = document.getElementById('order-image-preview'), thumb = document.getElementById('order-image-thumb');
+            if (currentModalImage) { thumb.src = currentModalImage; box.classList.remove('hidden'); box.classList.add('flex'); }
+            else { thumb.src = ''; box.classList.add('hidden'); box.classList.remove('flex'); }
+        }
+        function openImageModal(id) {
+            const item = orders.find(o => o.id === id); if (!item || !item.image) return;
+            document.getElementById('image-modal-title').textContent = `${item.unit} - ${item.material}`;
+            document.getElementById('image-modal-img').src = item.image;
+            const m = document.getElementById('image-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeImageModal() { const m = document.getElementById('image-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function renderPDFPreview() {
+            const filtered = getFilteredOrders();
+            const dates = [...new Set(filtered.map(o => o.date))].sort();
+            document.getElementById('pdf-date-label').textContent = dates.length === 1 ? `TARİH : ${formatDateTR(dates[0])}` : (dates.length > 1 ? `TARİH : ${formatDateTR(dates[0])} - ${formatDateTR(dates[dates.length - 1])}` : 'TARİH : -');
+            document.getElementById('pdf-count-label').textContent = `${filtered.length} kalem`;
+            const byUnit = {};
+            filtered.forEach(i => { (byUnit[(i.unit || 'DİĞER').toUpperCase()] = byUnit[(i.unit || 'DİĞER').toUpperCase()] || []).push(i); });
+            const units = Object.keys(byUnit).sort();
+            document.getElementById('pdf-units-container').innerHTML = units.length ? units.map(unit => `
+                <div class="pdf-unit-title">${escapeHtml(unit)}</div>
+                <table class="pdf-table"><thead><tr><th style="width:31%">MALZEME CİNSİ</th><th style="width:12%">MİKTAR</th><th style="width:21%">MAKİNE</th><th style="width:18%">SATIN ALINAN YER</th><th style="width:18%">FİYATI</th></tr></thead><tbody>
+                ${byUnit[unit].map(item => {
+                    const money = formatMoney(item.price, item.currency);
+                    return `<tr><td>${escapeHtml(item.material)}</td><td class="text-center font-semibold">${item.qty} ${escapeHtml(item.qtyUnit || 'ADET')}</td><td class="text-center">${escapeHtml(item.machine || '')}</td><td>${escapeHtml(item.vendor || '')}</td><td><div class="price-cell"><span>${money.symbol}</span><span>${Number(item.price) ? money.formatted : ''}</span></div></td></tr>`;
+                }).join('')}</tbody></table>`).join('') : '<div class="p-8 text-center text-slate-500">Kayıt yok.</div>';
+            const totals = sumByCurrency(filtered);
+            document.getElementById('pdf-totals-box').innerHTML = `<div>GENEL TOPLAM TL: ${formatMoney(totals.TRY, 'TRY').text}</div><div>GENEL TOPLAM EURO: ${formatMoney(totals.EUR, 'EUR').text}</div><div>GENEL TOPLAM DOLAR: ${formatMoney(totals.USD, 'USD').text}</div>`;
+        }
+        function renderReports() {
+            const filtered = getFilteredOrders();
+            const renderB = (id, fn) => {
+                const map = {};
+                filtered.forEach(o => { const k = fn(o) || 'Belirtilmemiş'; if (!map[k]) map[k] = { count: 0, TRY: 0, EUR: 0, USD: 0 }; map[k].count++; map[k][o.currency || 'TRY'] += Number(o.price) || 0; });
+                document.getElementById(id).innerHTML = Object.entries(map).map(([k, v]) => `<div class="flex justify-between p-3 rounded-xl bg-slate-50 border"><div><div class="font-bold">${escapeHtml(k)}</div><div class="text-xs text-slate-500">${v.count} kalem</div></div><div class="text-right text-xs font-semibold">${v.TRY ? formatMoney(v.TRY, 'TRY').text : ''} ${v.EUR ? formatMoney(v.EUR, 'EUR').text : ''} ${v.USD ? formatMoney(v.USD, 'USD').text : ''}</div></div>`).join('') || 'Veri yok.';
+            };
+            renderB('report-by-unit', o => (o.unit || '').toUpperCase());
+            renderB('report-by-vendor', o => o.vendor);
+            const mm = {};
+            filtered.forEach(o => { const m = (o.date || '').slice(0, 7) || '-'; if (!mm[m]) mm[m] = { count: 0, TRY: 0, EUR: 0, USD: 0 }; mm[m].count++; mm[m][o.currency || 'TRY'] += Number(o.price) || 0; });
+            document.getElementById('report-by-month').innerHTML = `<table class="w-full text-sm"><thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-2 px-3 text-left">Dönem</th><th class="py-2 px-3 text-center">Kalem</th><th class="py-2 px-3 text-right">TL</th><th class="py-2 px-3 text-right">EURO</th><th class="py-2 px-3 text-right">DOLAR</th></tr></thead><tbody class="divide-y">${Object.keys(mm).sort().reverse().map(m => `<tr><td class="py-2 px-3 font-bold">${m}</td><td class="py-2 px-3 text-center">${mm[m].count}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].TRY, 'TRY').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].EUR, 'EUR').text}</td><td class="py-2 px-3 text-right">${formatMoney(mm[m].USD, 'USD').text}</td></tr>`).join('')}</tbody></table>`;
+        }
+        function renderContacts() {
+            document.getElementById('share-contact-select').innerHTML = '<option value="">Rehberden Kişi Seç...</option>' + contacts.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+            document.getElementById('contacts-list').innerHTML = contacts.map(c => `<div class="p-3.5 flex justify-between items-center"><div><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.email || '-')} • ${escapeHtml(c.phone || '-')}</div></div><button onclick="deleteContact('${c.id}')" class="px-3 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Sil</button></div>`).join('') || '<div class="p-4 text-sm text-slate-400">Kişi yok.</div>';
+        }
+        function addContact(e) {
+            e.preventDefault();
+            contacts.push({ id: 'c_' + Date.now(), name: document.getElementById('contact-name').value.trim(), email: document.getElementById('contact-email').value.trim(), phone: document.getElementById('contact-phone').value.trim().replace(/\D/g, '') });
+            saveState(); e.target.reset(); renderContacts(); showToast('Eklendi.', 'success');
+        }
+        function deleteContact(id) { contacts = contacts.filter(c => c.id !== id); saveState(); renderContacts(); }
+        function buildShareSummary() {
+            const f = getFilteredOrders(), t = sumByCurrency(f);
+            return ['DOĞAN TEKSTİL - SATINALMA SİPARİŞİ ÖZETİ', `Kalem: ${f.length}`, `TL: ${formatMoney(t.TRY, 'TRY').text}`, `EURO: ${formatMoney(t.EUR, 'EUR').text}`, `DOLAR: ${formatMoney(t.USD, 'USD').text}`].join('\n');
+        }
+        function shareWhatsApp() {
+            const c = contacts.find(x => x.id === document.getElementById('share-contact-select').value);
+            const text = encodeURIComponent(buildShareSummary());
+            window.open(c && c.phone ? `https://wa.me/${c.phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank', 'noopener');
+        }
+        function shareEmail() {
+            const c = contacts.find(x => x.id === document.getElementById('share-contact-select').value);
+            window.location.href = `mailto:${c && c.email ? c.email : ''}?subject=${encodeURIComponent('Doğan Tekstil - Satınalma Siparişi')}&body=${encodeURIComponent(buildShareSummary())}`;
+        }
+        function exportJSON() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' }));
+            a.download = `dogan_tekstil_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+        }
+        function importJSON(e) {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p)) { orders = p; saveState(); renderAll(); showToast('Yedek yüklendi.', 'success'); } } catch (err) { showToast('Geçersiz JSON.', 'error'); } };
+            r.readAsText(f);
+        }
+        async function downloadPDF() {
+            showToast('PDF hazırlanıyor...', 'info');
+            renderPDFPreview();
+            const canvas = await html2canvas(document.getElementById('pdf-sheet'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const w = pdf.internal.pageSize.getWidth() - 12;
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 6, 6, w, w * (canvas.height / canvas.width));
+            pdf.save(`Dogan_Tekstil_Siparis_${new Date().toISOString().slice(0, 10)}.pdf`);
+            showToast('PDF indirildi.', 'success');
+        }
+        function renderAll() {
+            populateFilterOptions();
+            const f = getFilteredOrders();
+            renderSummaryCards(f);
+            renderGroupedOrders(f);
+            if (!document.getElementById('view-preview').classList.contains('hidden')) renderPDFPreview();
+            if (!document.getElementById('view-reports').classList.contains('hidden')) renderReports();
+            renderContacts();
+        }
+        window.addEventListener('DOMContentLoaded', () => { loadAuthState(); syncAuthGate(); loadBrandLogo(); loadState(); renderAll(); });
+    </script>
+</body>
+</html>
